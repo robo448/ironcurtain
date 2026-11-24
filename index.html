@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iron Curtain – Family Internet Filter</title>
+<meta name="description" content="A one-click family internet filter for Windows and Ubuntu. Blocks adult, gambling and other categories, forces SafeSearch, and lets the admin approve YouTube time.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z' fill='%23b91c1c'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --text:#0f172a; --muted:#475569; --line:#e2e8f0;
+  --accent:#b91c1c; --accent-soft:#fee2e2; --btn:#0f172a; --btn-text:#fff; --code:#f1f5f9;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0b1120; --surface:#111a2e; --text:#e2e8f0; --muted:#94a3b8; --line:#1e293b;
+    --accent:#f87171; --accent-soft:#3b1218; --btn:#e2e8f0; --btn-text:#0b1120; --code:#0f172a;
+    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:18px}
+.brand svg{width:26px;height:26px}
+nav a{text-decoration:none;color:var(--muted);margin-left:20px;font-size:15px}
+nav a:hover{color:var(--text)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:40px 0 64px}
+.eyebrow{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;
+  font-size:13px;padding:4px 10px;border-radius:999px;margin-bottom:16px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
+.lead{font-size:18px;color:var(--muted);margin:0 0 28px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;
+  font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface)}
+.btn.primary{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
+.btn:hover{filter:brightness(1.08)}
+.shot{border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;background:#f3f4f6}
+.shot img{display:block;width:100%;height:auto}
+.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
+section{padding:56px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 32px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.card h3{margin:10px 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+.ico{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center}
+.ico svg{width:20px;height:20px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.steps ol{margin:12px 0 0;padding-left:20px;color:var(--muted)}
+.steps li{margin:6px 0}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.9em}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:f}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
+.flow div::before{counter-increment:f;content:counter(f);display:inline-grid;place-items:center;
+  width:26px;height:26px;border-radius:50%;background:var(--btn);color:var(--btn-text);font-weight:700;font-size:13px;margin-bottom:8px}
+.flow b{display:block;margin-bottom:4px}
+.flow span{color:var(--muted);font-size:15px}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:10px;padding:16px 18px;color:var(--muted);margin-top:24px}
+.note b{color:var(--text)}
+footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;gap:32px;padding-top:16px}
+  .grid{grid-template-columns:1fr 1fr}
+  .flow{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .wrap{padding:0 16px}
+  nav a:not(.gh){display:none}
+  .grid,.flow{grid-template-columns:1fr}
+  .btn{flex:1 1 100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#b91c1c"/><path d="m9 9 6 6m0-6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Iron Curtain
+    </a>
+    <nav>
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#install">Install</a>
+      <a class="gh" href="https://github.com/robo448/ironcurtain/releases/latest">Download</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <span class="eyebrow">Windows 10/11 · Ubuntu 22.04+</span>
+      <h1>A family internet filter that installs in one click.</h1>
+      <p class="lead">Iron Curtain blocks adult sites, gambling and the categories you choose. It forces SafeSearch and keeps the admin in charge, all on the computer itself, with no subscription or separate box.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Windows.zip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn primary" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Ubuntu.zip">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+          Download for Ubuntu
+        </a>
+        <a class="btn" href="#install">Install guide</a>
+      </div>
+    </div>
+    <div>
+      <div class="shot"><img src="img/blockpage.png" width="900" height="760" alt="Iron Curtain block page: Gambling sites are blocked, bet365.com, with Go back and Search the web buttons"></div>
+      <p class="caption">A blocked site says what was blocked and why, even on HTTPS.</p>
+    </div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="sub">The everyday protection most families want, without a router change or a monthly fee.</p>
+    <div class="grid">
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></div>
+        <h3>Category blocking</h3><p>Adult, gambling, social media, gaming, streaming, shopping and ads. Each one is a switch, backed by public lists and a live family-safe check.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
+        <h3>SafeSearch forced</h3><p>Google, Bing, DuckDuckGo and Brave Search are locked to strict, and YouTube to Restricted Mode.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+        <h3>Your own rules</h3><p>Block or allow any site. Allow rules always win, so a useful site is never stuck behind a category.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+        <h3>Admin and user accounts</h3><p>Only the admin can change rules, categories, the schedule or settings. The user can see what's blocked and change their own password.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></div>
+        <h3>YouTube unlock</h3><p>The user can unlock full YouTube for a set time (30 minutes, twice a day by default). The admin gets an email straight away and can end it early.</p></div>
+      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <h3>Hard to get around</h3><p>Browser secure DNS is turned off, encrypted-DNS services and Private Relay are blocked, and firewall rules stop lookups that skip the filter.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Iron Curtain becomes the computer's own DNS: the address book every site lookup goes through.</p>
+    <div class="flow">
+      <div><b>A site is requested</b><span>The browser asks Iron Curtain where a name like bet365.com lives.</span></div>
+      <div><b>Rules are checked</b><span>Your allow and block rules come first, then the categories you switched on.</span></div>
+      <div><b>Allowed sites load</b><span>Allowed names get their real address. Search engines get their SafeSearch address.</span></div>
+      <div><b>Blocked sites explain</b><span>Blocked names point to a local block page, with a certificate made on this computer only.</span></div>
+    </div>
+    <div class="note"><b>Built to be undone safely.</b> The installer saves the computer's original DNS and browser settings. "Normal Internet" puts them back exactly, even if the filter isn't running, and uninstalling removes everything.</div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p class="sub">Download the package for your computer from the <a href="https://github.com/robo448/ironcurtain/releases/latest">latest release</a>.</p>
+    <div class="steps">
+      <div class="card">
+        <h3>Windows 10 / 11 (64-bit)</h3>
+        <ol>
+          <li>Extract <code>IronCurtain-Windows.zip</code>.</li>
+          <li>Double-click <b>Install Iron Curtain.cmd</b> and accept the admin prompt.</li>
+          <li>Create the admin and user accounts when asked.</li>
+          <li>Restart your browsers, then open <b>Iron Curtain Local</b> on the desktop.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Ubuntu 22.04 or newer (x86_64)</h3>
+        <ol>
+          <li>Extract <code>IronCurtain-Ubuntu.zip</code>.</li>
+          <li>Right-click <b>Install Iron Curtain.sh</b> and choose <i>Run as a Program</i>. Enter your password.</li>
+          <li>Create the admin and user accounts when asked.</li>
+          <li>Restart your browsers, then open <b>Iron Curtain Local</b> from the app menu.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="note"><b>Give the person being filtered a standard account.</b> Anyone with the computer's administrator rights (or sudo on Ubuntu) can always switch the filter off.</div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Iron Curtain filters by site name on the computer it's installed on. It doesn't read page content or watch other devices on your network. · <a href="https://github.com/robo448/ironcurtain/releases">All releases</a></div>
+</footer>
+</body>
+</html>
