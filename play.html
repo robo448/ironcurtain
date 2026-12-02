@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Iron Curtain · Phone apps</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z' fill='%23b91c1c'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f7f9;--surface:#fff;--text:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#b91c1c;--ok:#15803d;--code:#f1f5f9}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1120;--surface:#111827;--text:#e5e7eb;--muted:#94a3b8;--line:#1f2937;--accent:#f87171;--ok:#4ade80;--code:#1e293b}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px}
+p{color:var(--muted);margin:4px 0 16px}
+#container{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-height:200px}
+#log{margin-top:12px;font-size:14px}
+#log div{padding:6px 10px;border-left:3px solid var(--ok);background:var(--surface);margin-bottom:6px}
+#log div.err{border-color:var(--accent)}
+code,.token{background:var(--code);padding:2px 6px;border-radius:4px;font-family:ui-monospace,Consolas,monospace;word-break:break-all}
+button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:var(--accent);color:#fff;cursor:pointer}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+  <div id="signup" class="hidden">
+    <h1>Sign-up finished</h1>
+    <p id="signup-status">Sending the token to Iron Curtain's phone tool on this computer…</p>
+    <p>If the tool asks for it, copy this token:</p>
+    <p><span class="token" id="token"></span> <button id="copy">Copy</button></p>
+  </div>
+
+  <div id="store" class="hidden">
+    <h1>Phone apps</h1>
+    <p>Apps you select here appear in the phone's Play Store. Nothing else does.
+       Keep the <code>ic_phone.py browse</code> window open while you work.</p>
+    <div id="container"></div>
+    <div id="log"></div>
+  </div>
+
+  <div id="none">
+    <h1>Iron Curtain phone apps</h1>
+    <p>Open this page with <code>python ic_phone.py browse</code> on the computer that manages your phones.</p>
+  </div>
+</main>
+
+<script src="https://apis.google.com/js/api.js"></script>
+<script>
+// Values arrive in the address: ?signup=1&port&key&enterpriseToken (from Google's
+// sign-up), or #token&home&port&key (from ic_phone.py browse). The hash part
+// never leaves this browser.
+const q = new URLSearchParams(location.search);
+const h = new URLSearchParams(location.hash.slice(1));
+const get = k => h.get(k) || q.get(k) || "";
+const port = parseInt(get("port"), 10) || 8765;
+const key = get("key");
+
+function tool(path, params) {
+  const u = new URL(`http://127.0.0.1:${port}${path}`);
+  for (const [k, v] of Object.entries(params)) u.searchParams.set(k, v);
+  u.searchParams.set("key", key);
+  return fetch(u, {method: "POST", targetAddressSpace: "local"}).then(r => r.json());
+}
+
+function log(text, err) {
+  const d = document.createElement("div");
+  d.textContent = text;
+  if (err) d.className = "err";
+  document.getElementById("log").prepend(d);
+}
+
+const enterpriseToken = q.get("enterpriseToken");
+if (enterpriseToken) {
+  document.getElementById("none").classList.add("hidden");
+  document.getElementById("signup").classList.remove("hidden");
+  document.getElementById("token").textContent = enterpriseToken;
+  document.getElementById("copy").onclick = () => navigator.clipboard.writeText(enterpriseToken);
+  const status = document.getElementById("signup-status");
+  tool("/token", {token: enterpriseToken})
+    .then(r => { status.textContent = r.ok ? "Done. The phone tool received the token; you can close this tab." : r.error; })
+    .catch(() => { status.textContent = "Couldn't reach the phone tool. Paste the token into it instead."; });
+} else if (get("token")) {
+  document.getElementById("none").classList.add("hidden");
+  document.getElementById("store").classList.remove("hidden");
+  const home = ["PLAY_SEARCH", "PRIVATE_APPS"].includes(get("home")) ? get("home") : "PLAY_SEARCH";
+  gapi.load("gapi.iframes", () => {
+    const url = "https://play.google.com/work/embedded/search?token=" + encodeURIComponent(get("token")) +
+      "&mode=SELECT&showsearchbox=TRUE&iframehomepage=" + home;
+    const iframe = gapi.iframes.getContext().openChild({
+      url,
+      where: document.getElementById("container"),
+      attributes: {style: "width:100%;height:1000px;border:0", scrolling: "yes"},
+    });
+    iframe.register("onproductselect", event => {
+      if (!event || !event.packageName) return;
+      tool("/approve", {pkg: event.packageName})
+        .then(r => log(r.ok ? r.message : `${event.packageName}: ${r.error}`, !r.ok))
+        .catch(() => log(`Couldn't reach the phone tool. Approve it from the command line: python ic_phone.py approve ${event.packageName}`, true));
+    }, gapi.iframes.CROSS_ORIGIN_IFRAMES_FILTER);
+  });
+}
+</script>
+</body>
+</html>
