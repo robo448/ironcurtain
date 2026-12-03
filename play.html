@@ -33,27 +33,34 @@ button{font:inherit;padding:8px 14px;border-radius:8px;border:0;background:var(-
 
   <div id="store" class="hidden">
     <h1>Phone apps</h1>
-    <p>Apps you select here appear in the phone's Play Store. Nothing else does.
-       Keep the <code>ic_phone.py browse</code> window open while you work.</p>
+    <p>Apps you select here appear in the phones' Play Store. Nothing else does.
+       Keep the Iron Curtain console open while you work.</p>
     <div id="container"></div>
     <div id="log"></div>
   </div>
 
   <div id="none">
     <h1>Iron Curtain phone apps</h1>
-    <p>Open this page with <code>python ic_phone.py browse</code> on the computer that manages your phones.</p>
+    <p>Open this page from the Phones section of the Iron Curtain console on the computer that manages your phones.</p>
   </div>
 </main>
 
 <script src="https://apis.google.com/js/api.js"></script>
 <script>
-// Values arrive in the address: ?signup=1&port&key&enterpriseToken (from Google's
-// sign-up), or #token&home&port&key (from ic_phone.py browse). The hash part
-// never leaves this browser.
+// Values arrive in the address:
+//   ?signup=1&console&state&enterpriseToken  Google's sign-up, started in the Iron Curtain console
+//   ?signup=1&port&key&enterpriseToken       Google's sign-up, started by ic_phone.py
+//   #token&home&origin&nonce                 Play window opened by the console
+//   #token&home&port&key                     Play window opened by ic_phone.py browse
+// The hash part never leaves this browser.
 const q = new URLSearchParams(location.search);
 const h = new URLSearchParams(location.hash.slice(1));
 const get = k => h.get(k) || q.get(k) || "";
 const port = parseInt(get("port"), 10) || 8765;
+// Only ever hand things back to a console on this same computer.
+const loopback = o => /^http:\/\/(127\.0\.0\.1|localhost|\[::1\]):\d{1,5}$/.test(o || "");
+const consoleOrigin = loopback(get("console")) ? get("console") : "";
+const opener = loopback(get("origin")) && window.opener ? window.opener : null;
 const key = get("key");
 
 function tool(path, params) {
@@ -77,7 +84,16 @@ if (enterpriseToken) {
   document.getElementById("token").textContent = enterpriseToken;
   document.getElementById("copy").onclick = () => navigator.clipboard.writeText(enterpriseToken);
   const status = document.getElementById("signup-status");
-  tool("/token", {token: enterpriseToken})
+  if (consoleOrigin && q.get("state")) {
+    const back = new URL(consoleOrigin + "/phones/signup-done");
+    back.searchParams.set("state", q.get("state"));
+    back.searchParams.set("enterpriseToken", enterpriseToken);
+    status.textContent = "Taking you back to Iron Curtain on this computer…";
+    const a = document.createElement("a");
+    a.href = back.href; a.textContent = " Continue";
+    status.append(a);
+    location.replace(back.href);
+  } else tool("/token", {token: enterpriseToken})
     .then(r => { status.textContent = r.ok ? "Done. The phone tool received the token; you can close this tab." : r.error; })
     .catch(() => { status.textContent = "Couldn't reach the phone tool. Paste the token into it instead."; });
 } else if (get("token")) {
@@ -92,8 +108,19 @@ if (enterpriseToken) {
       where: document.getElementById("container"),
       attributes: {style: "width:100%;height:1000px;border:0", scrolling: "yes"},
     });
+    if (opener) {
+      window.addEventListener("message", e => {
+        const d = e.data || {};
+        if (e.origin !== get("origin") || e.source !== opener || d.type !== "ic-approved" || d.nonce !== get("nonce")) return;
+        log(d.text || d.pkg, !d.ok);
+      });
+    }
     iframe.register("onproductselect", event => {
       if (!event || !event.packageName) return;
+      if (opener) {
+        opener.postMessage({type: "ic-approve", pkg: event.packageName, nonce: get("nonce")}, get("origin"));
+        return;
+      }
       tool("/approve", {pkg: event.packageName})
         .then(r => log(r.ok ? r.message : `${event.packageName}: ${r.error}`, !r.ok))
         .catch(() => log(`Couldn't reach the phone tool. Approve it from the command line: python ic_phone.py approve ${event.packageName}`, true));
