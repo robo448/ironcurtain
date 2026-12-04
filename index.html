@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iron Curtain – Family Internet Filter</title>
-<meta name="description" content="A one-click family internet filter for Windows and Ubuntu. Blocks adult, gambling and other categories, forces SafeSearch, and lets the admin approve YouTube time.">
+<title>Iron Curtain – Internet Filter for Safe Browsing</title>
+<meta name="description" content="A one-click internet filter for safe browsing on Windows and Ubuntu. The administrator decides what is allowed.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z' fill='%23b91c1c'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -99,8 +99,8 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
   <div class="hero">
     <div>
       <span class="eyebrow">Windows 10/11 · Ubuntu 22.04+ · Android (preview)</span>
-      <h1>A family internet filter that installs in one click.</h1>
-      <p class="lead">Iron Curtain blocks adult sites, gambling and the categories you choose. It forces SafeSearch and keeps the admin in charge, all on the computer itself, with no subscription or separate box.</p>
+      <h1>An internet filter for safe browsing, installed in one click.</h1>
+      <p class="lead">Iron Curtain keeps internet use safe on the computer it is installed on. The administrator decides what is allowed, and everyone else just browses. No subscription or separate box.</p>
       <div class="btns">
         <a class="btn primary" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Windows.zip">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
@@ -124,18 +124,18 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
 <section id="features">
   <div class="wrap">
     <h2>What it does</h2>
-    <p class="sub">The everyday protection most families want, without a router change or a monthly fee.</p>
+    <p class="sub">Safe browsing, without a router change or a monthly fee.</p>
     <div class="grid">
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></div>
-        <h3>Category blocking</h3><p>Adult, gambling, social media, gaming, streaming, shopping and ads. Each one is a switch, backed by public lists and a live family-safe check.</p></div>
+        <h3>Categories you choose</h3><p>Turn whole kinds of sites on or off with a switch, backed by public lists and a live safe-browsing check.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
         <h3>SafeSearch forced</h3><p>Google, Bing, DuckDuckGo and Brave Search are locked to strict, and YouTube to Restricted Mode.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
         <h3>Your own rules</h3><p>Block or allow any site. Allow rules always win, so a useful site is never stuck behind a category.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
-        <h3>Admin and user accounts</h3><p>Only the admin can change rules, categories, the schedule or settings. The user can see what's blocked and change their own password.</p></div>
+        <h3>Administrator and user accounts</h3><p>Only the administrator can change rules, categories, the schedule or settings. The user can see what's blocked and change their own password.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></div>
-        <h3>YouTube unlock</h3><p>The user can unlock full YouTube for a set time (30 minutes, twice a day by default). The admin gets an email straight away and can end it early.</p></div>
+        <h3>YouTube unlock</h3><p>The user can unlock full YouTube for a set time (30 minutes, twice a day by default). The administrator gets an email straight away and can end it early.</p></div>
       <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
         <h3>Hard to get around</h3><p>Browser secure DNS is turned off, encrypted-DNS services and Private Relay are blocked, and firewall rules stop lookups that skip the filter.</p></div>
     </div>
@@ -147,7 +147,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
     <h2>How it works</h2>
     <p class="sub">Iron Curtain becomes the computer's own DNS: the address book every site lookup goes through.</p>
     <div class="flow">
-      <div><b>A site is requested</b><span>The browser asks Iron Curtain where a name like bet365.com lives.</span></div>
+      <div><b>A site is requested</b><span>The browser asks Iron Curtain where a name like example.com lives.</span></div>
       <div><b>Rules are checked</b><span>Your allow and block rules come first, then the categories you switched on.</span></div>
       <div><b>Allowed sites load</b><span>Allowed names get their real address. Search engines get their SafeSearch address.</span></div>
       <div><b>Blocked sites explain</b><span>Blocked names point to a local block page, with a certificate made on this computer only.</span></div>
@@ -191,7 +191,7 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
       </div>
     </div>
     <div class="note"><b>Already installed?</b> Iron Curtain updates itself. Each update is checked against the publisher's signature before it is installed, and a broken update is rolled back automatically.</div>
-    <div class="note"><b>Give the person being filtered a standard account.</b> Anyone with the computer's administrator rights (or sudo on Ubuntu) can always switch the filter off.</div>
+    <div class="note"><b>Give each user a standard computer account.</b> Anyone with the computer's administrator rights (or sudo on Ubuntu) can always switch the filter off.</div>
   </div>
 </section>
 
