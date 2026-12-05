@@ -5,87 +5,174 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Iron Curtain – Internet Filter for Safe Browsing</title>
 <meta name="description" content="A one-click internet filter for safe browsing on Windows and Ubuntu. The administrator decides what is allowed.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z' fill='%23b91c1c'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#0a0b0e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z' fill='%23ef4444'/%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#f6f7f9; --surface:#fff; --text:#0f172a; --muted:#475569; --line:#e2e8f0;
-  --accent:#b91c1c; --accent-soft:#fee2e2; --btn:#0f172a; --btn-text:#fff; --code:#f1f5f9;
-  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
-}
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0b1120; --surface:#111a2e; --text:#e2e8f0; --muted:#94a3b8; --line:#1e293b;
-    --accent:#f87171; --accent-soft:#3b1218; --btn:#e2e8f0; --btn-text:#0b1120; --code:#0f172a;
-    --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.3);
-  }
+  --bg:#0a0b0e; --bg2:#0f1115; --surface:rgba(255,255,255,.035); --surface-hi:rgba(255,255,255,.06);
+  --line:rgba(255,255,255,.08); --line-hi:rgba(255,255,255,.16);
+  --text:#f3f4f6; --muted:#9ca3af; --faint:#6b7280;
+  --accent:#ef4444; --accent-2:#f97316; --accent-soft:rgba(239,68,68,.12);
+  --radius:18px; --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--text);
-  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+  font:16px/1.65 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header.top{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;text-decoration:none;font-size:18px}
-.brand svg{width:26px;height:26px}
-nav a{text-decoration:none;color:var(--muted);margin-left:20px;font-size:15px}
-nav a:hover{color:var(--text)}
-.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:40px 0 64px}
-.eyebrow{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:600;
-  font-size:13px;padding:4px 10px;border-radius:999px;margin-bottom:16px}
-h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 16px;letter-spacing:-.02em}
-.lead{font-size:18px;color:var(--muted);margin:0 0 28px}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;
-  font-weight:600;text-decoration:none;border:1px solid var(--line);background:var(--surface)}
-.btn.primary{background:var(--btn);color:var(--btn-text);border-color:var(--btn)}
-.btn:hover{filter:brightness(1.08)}
-.shot{border-radius:16px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;background:#f3f4f6}
-.shot img{display:block;width:100%;height:auto}
-.caption{font-size:13px;color:var(--muted);text-align:center;margin-top:10px}
-section{padding:56px 0;border-top:1px solid var(--line)}
-h2{font-size:28px;margin:0 0 8px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 32px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
-.card h3{margin:10px 0 6px;font-size:17px}
+::selection{background:rgba(239,68,68,.35)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+
+/* Background glow */
+.glow{position:absolute;inset:0 0 auto 0;height:900px;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(600px 380px at 78% 18%,rgba(239,68,68,.16),transparent 70%),
+    radial-gradient(520px 340px at 12% 0%,rgba(249,115,22,.08),transparent 70%)}
+.grid-bg{position:absolute;inset:0 0 auto 0;height:900px;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 30%,transparent 75%);
+          mask-image:radial-gradient(ellipse 70% 60% at 50% 0%,#000 30%,transparent 75%)}
+
+/* Header */
+header.top{position:sticky;top:0;z-index:20;backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);
+  background:rgba(10,11,14,.72);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;text-decoration:none;font-size:16px;letter-spacing:-.01em}
+.brand svg{width:24px;height:24px;filter:drop-shadow(0 0 12px rgba(239,68,68,.45))}
+nav{display:flex;align-items:center;gap:6px}
+nav a{text-decoration:none;color:var(--muted);font-size:14px;padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
+nav a:hover{color:var(--text);background:var(--surface-hi)}
+nav a.gh{color:var(--text);border:1px solid var(--line-hi);margin-left:6px}
+
+/* Hero */
+.hero{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;padding:88px 0 96px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line-hi);background:var(--surface);
+  color:var(--muted);font-size:13px;padding:6px 12px;border-radius:999px;margin-bottom:24px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+h1{font-size:clamp(38px,5.6vw,62px);line-height:1.04;margin:0 0 20px;letter-spacing:-.035em;font-weight:700}
+h1 .hl{background:linear-gradient(100deg,#fff 0%,#fecaca 45%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:18px;color:var(--muted);margin:0 0 34px;max-width:540px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:12px;font-size:15px;
+  font-weight:600;text-decoration:none;border:1px solid var(--line-hi);background:var(--surface);color:var(--text);
+  transition:transform .2s var(--ease),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px);background:var(--surface-hi);border-color:rgba(255,255,255,.26)}
+.btn.primary{background:#fff;color:#0a0b0e;border-color:#fff;box-shadow:0 8px 30px rgba(255,255,255,.08)}
+.btn.primary:hover{background:#e5e7eb}
+.btn svg{width:17px;height:17px}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.quiet:hover{color:var(--text);background:var(--surface)}
+
+/* Screenshot in a window frame */
+.window{position:relative;border-radius:16px;border:1px solid var(--line-hi);background:var(--bg2);overflow:hidden;
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.02),0 0 80px -30px rgba(239,68,68,.45);
+  transform:perspective(1400px) rotateY(-6deg) rotateX(2deg);transition:transform .6s var(--ease)}
+.window:hover{transform:perspective(1400px) rotateY(0) rotateX(0)}
+.bar{display:flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.025)}
+.bar span{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.14)}
+.bar em{margin-left:12px;flex:1;max-width:240px;height:22px;border-radius:7px;background:rgba(255,255,255,.05);
+  font:normal 12px/22px system-ui,sans-serif;color:var(--faint);padding:0 10px;overflow:hidden;white-space:nowrap}
+.window img{display:block;width:100%;height:auto}
+.caption{font-size:13px;color:var(--faint);text-align:center;margin-top:16px}
+
+/* Sections */
+section{position:relative;z-index:1;padding:96px 0}
+.kicker{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 12px}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;margin:0 0 14px;letter-spacing:-.025em;font-weight:700}
+.sub{color:var(--muted);margin:0 0 44px;font-size:17px;max-width:620px}
+.divider{height:1px;background:linear-gradient(90deg,transparent,var(--line-hi),transparent);border:0;margin:0}
+
+/* Feature cards */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{position:relative;background:linear-gradient(180deg,var(--surface-hi),var(--surface));border:1px solid var(--line);
+  border-radius:var(--radius);padding:26px;transition:border-color .25s,transform .25s var(--ease)}
+.card:hover{border-color:var(--line-hi);transform:translateY(-2px)}
+.card h3{margin:18px 0 8px;font-size:17px;letter-spacing:-.01em;font-weight:620}
 .card p{margin:0;color:var(--muted);font-size:15px}
-.ico{width:36px;height:36px;border-radius:9px;background:var(--accent-soft);color:var(--accent);
-  display:grid;place-items:center}
+.ico{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;border:1px solid rgba(239,68,68,.22)}
 .ico svg{width:20px;height:20px}
-.steps{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.steps ol{margin:12px 0 0;padding-left:20px;color:var(--muted)}
-.steps li{margin:6px 0}
-code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.9em}
-.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;counter-reset:f}
-.flow div{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative}
-.flow div::before{counter-increment:f;content:counter(f);display:inline-grid;place-items:center;
-  width:26px;height:26px;border-radius:50%;background:var(--btn);color:var(--btn-text);font-weight:700;font-size:13px;margin-bottom:8px}
-.flow b{display:block;margin-bottom:4px}
+
+/* How it works */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:f;position:relative}
+.flow div{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.flow div::before{counter-increment:f;content:"0" counter(f);display:block;font:600 13px/1 ui-monospace,"SF Mono",Consolas,monospace;
+  color:var(--accent);letter-spacing:.08em;margin-bottom:16px}
+.flow b{display:block;margin-bottom:6px;font-weight:620;letter-spacing:-.01em}
 .flow span{color:var(--muted);font-size:15px}
-.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);
-  border-radius:10px;padding:16px 18px;color:var(--muted);margin-top:24px}
-.note b{color:var(--text)}
-footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
-@media (max-width:860px){
-  .hero{grid-template-columns:1fr;gap:32px;padding-top:16px}
+.note{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);
+  border-radius:14px;padding:18px 20px;color:var(--muted);margin-top:16px;font-size:15px}
+.note::before{content:"";flex:0 0 8px;height:8px;margin-top:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+.note b{color:var(--text);font-weight:600}
+
+/* Install */
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.steps .card h3{margin-top:0;display:flex;align-items:center;gap:10px}
+.steps .card h3 small{font-size:12px;font-weight:500;color:var(--muted);border:1px solid var(--line-hi);border-radius:999px;padding:2px 8px}
+.steps ol{margin:14px 0 0;padding:0;list-style:none;counter-reset:s;color:var(--muted);font-size:15px}
+.steps li{position:relative;padding-left:36px;margin:12px 0}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:8px;
+  display:grid;place-items:center;font-size:12px;font-weight:600;color:var(--text);background:var(--surface-hi);border:1px solid var(--line-hi)}
+.steps li b{color:var(--text);font-weight:600}
+.steps .wide{grid-column:1/-1}
+.steps .preview{margin:14px 0 0;font-size:14px;color:var(--faint)}
+.steps a{color:var(--text);text-decoration-color:var(--line-hi);text-underline-offset:3px}
+code{font-family:ui-monospace,"SF Mono",Consolas,monospace;background:rgba(255,255,255,.06);border:1px solid var(--line);
+  padding:1px 6px;border-radius:6px;font-size:.86em;color:var(--text)}
+.sub a{color:var(--text);text-underline-offset:3px}
+
+/* Call to action */
+.cta{position:relative;overflow:hidden;text-align:center;border:1px solid var(--line-hi);border-radius:24px;padding:64px 24px;
+  background:radial-gradient(500px 220px at 50% 0%,rgba(239,68,68,.18),transparent 70%),var(--bg2)}
+.cta h2{margin-bottom:10px}
+.cta p{color:var(--muted);margin:0 auto 28px;max-width:520px}
+.cta .btns{justify-content:center}
+
+footer{position:relative;z-index:1;padding:40px 0 56px;color:var(--faint);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
+footer .brand{font-size:14px;color:var(--muted)}
+footer .brand svg{width:18px;height:18px}
+footer a{color:var(--muted);text-decoration:none}
+footer a:hover{color:var(--text)}
+footer p{margin:0;max-width:640px}
+
+/* Gentle fade-in on scroll */
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .window,.window:hover{transform:none}
+}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:48px;padding:56px 0 72px}
+  .window{transform:none}
   .grid{grid-template-columns:1fr 1fr}
   .flow{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr}
+  section{padding:72px 0}
 }
-@media (max-width:560px){
-  .wrap{padding:0 16px}
+@media (max-width:600px){
+  .wrap{padding:0 18px}
   nav a:not(.gh){display:none}
   .grid,.flow{grid-template-columns:1fr}
-  .btn{flex:1 1 100%;justify-content:center}
+  .btns .btn{flex:1 1 100%;justify-content:center}
+  .lead{font-size:17px}
+  .cta{padding:48px 18px}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
+<div class="glow"></div>
+<div class="grid-bg"></div>
+
+<header class="top">
+  <div class="wrap">
     <a class="brand" href="#">
-      <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#b91c1c"/><path d="m9 9 6 6m0-6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#ef4444"/><path d="m9 9 6 6m0-6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
       Iron Curtain
     </a>
     <nav>
@@ -94,75 +181,89 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
       <a href="#install">Install</a>
       <a class="gh" href="https://github.com/robo448/ironcurtain/releases/latest">Download</a>
     </nav>
-  </header>
+  </div>
+</header>
 
+<div class="wrap">
   <div class="hero">
     <div>
-      <span class="eyebrow">Windows 10/11 · Ubuntu 22.04+ · Android (preview)</span>
-      <h1>An internet filter for safe browsing, installed in one click.</h1>
+      <span class="eyebrow"><i></i>Windows 10/11 · Ubuntu 22.04+ · Android (preview)</span>
+      <h1>An internet filter for <span class="hl">safe browsing</span>, installed in one click.</h1>
       <p class="lead">Iron Curtain keeps internet use safe on the computer it is installed on. The administrator decides what is allowed, and everyone else just browses. No subscription or separate box.</p>
       <div class="btns">
         <a class="btn primary" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Windows.zip">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
           Download for Windows
         </a>
-        <a class="btn primary" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Ubuntu.zip">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+        <a class="btn" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Ubuntu.zip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
           Download for Ubuntu
         </a>
         <a class="btn" href="https://github.com/robo448/ironcurtain/releases/tag/android-v0.4.0">Android (preview)</a>
-        <a class="btn" href="#install">Install guide</a>
+        <a class="btn quiet" href="#install">Install guide →</a>
       </div>
     </div>
     <div>
-      <div class="shot"><img src="img/blockpage.png" width="900" height="760" alt="Iron Curtain block page: Gambling sites are blocked, bet365.com, with Go back and Search the web buttons"></div>
+      <div class="window">
+        <div class="bar"><span></span><span></span><span></span><em>Blocked by Iron Curtain</em></div>
+        <img src="img/blockpage.png" width="900" height="760" alt="Iron Curtain block page: Gambling sites are blocked, bet365.com, with Go back and Search the web buttons">
+      </div>
       <p class="caption">A blocked site says what was blocked and why, even on HTTPS.</p>
     </div>
   </div>
 </div>
 
+<hr class="divider">
+
 <section id="features">
   <div class="wrap">
-    <h2>What it does</h2>
-    <p class="sub">Safe browsing, without a router change or a monthly fee.</p>
+    <p class="kicker reveal">Features</p>
+    <h2 class="reveal">What it does</h2>
+    <p class="sub reveal">Safe browsing, without a router change or a monthly fee.</p>
     <div class="grid">
-      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></div>
         <h3>Categories you choose</h3><p>Turn whole kinds of sites on or off with a switch, backed by public lists and a live safe-browsing check.</p></div>
-      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div>
         <h3>SafeSearch forced</h3><p>Google, Bing, DuckDuckGo and Brave Search are locked to strict, and YouTube to Restricted Mode.</p></div>
-      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
         <h3>Your own rules</h3><p>Block or allow any site. Allow rules always win, so a useful site is never stuck behind a category.</p></div>
-      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></div>
         <h3>Administrator and user accounts</h3><p>Only the administrator can change rules, categories, the schedule or settings. The user can see what's blocked and change their own password.</p></div>
-      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></div>
         <h3>YouTube unlock</h3><p>The user can unlock full YouTube for a set time (30 minutes, twice a day by default). The administrator gets an email straight away and can end it early.</p></div>
-      <div class="card"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+      <div class="card reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
         <h3>Hard to get around</h3><p>Browser secure DNS is turned off, encrypted-DNS services and Private Relay are blocked, and firewall rules stop lookups that skip the filter.</p></div>
     </div>
   </div>
 </section>
 
+<hr class="divider">
+
 <section id="how">
   <div class="wrap">
-    <h2>How it works</h2>
-    <p class="sub">Iron Curtain becomes the computer's own DNS: the address book every site lookup goes through.</p>
+    <p class="kicker reveal">How it works</p>
+    <h2 class="reveal">Every site lookup goes through it</h2>
+    <p class="sub reveal">Iron Curtain becomes the computer's own DNS: the address book every site lookup goes through.</p>
     <div class="flow">
-      <div><b>A site is requested</b><span>The browser asks Iron Curtain where a name like example.com lives.</span></div>
-      <div><b>Rules are checked</b><span>Your allow and block rules come first, then the categories you switched on.</span></div>
-      <div><b>Allowed sites load</b><span>Allowed names get their real address. Search engines get their SafeSearch address.</span></div>
-      <div><b>Blocked sites explain</b><span>Blocked names point to a local block page, with a certificate made on this computer only.</span></div>
+      <div class="reveal"><b>A site is requested</b><span>The browser asks Iron Curtain where a name like example.com lives.</span></div>
+      <div class="reveal"><b>Rules are checked</b><span>Your allow and block rules come first, then the categories you switched on.</span></div>
+      <div class="reveal"><b>Allowed sites load</b><span>Allowed names get their real address. Search engines get their SafeSearch address.</span></div>
+      <div class="reveal"><b>Blocked sites explain</b><span>Blocked names point to a local block page, with a certificate made on this computer only.</span></div>
     </div>
-    <div class="note"><b>Built to be undone safely.</b> The installer saves the computer's original DNS and browser settings. "Normal Internet" puts them back exactly, even if the filter isn't running, and uninstalling removes everything.</div>
+    <div class="note reveal"><span><b>Built to be undone safely.</b> The installer saves the computer's original DNS and browser settings. "Normal Internet" puts them back exactly, even if the filter isn't running, and uninstalling removes everything.</span></div>
   </div>
 </section>
 
+<hr class="divider">
+
 <section id="install">
   <div class="wrap">
-    <h2>Install</h2>
-    <p class="sub">Download the package for your computer from the <a href="https://github.com/robo448/ironcurtain/releases/latest">latest release</a>.</p>
+    <p class="kicker reveal">Install</p>
+    <h2 class="reveal">Up and running in minutes</h2>
+    <p class="sub reveal">Download the package for your computer from the <a href="https://github.com/robo448/ironcurtain/releases/latest">latest release</a>.</p>
     <div class="steps">
-      <div class="card">
-        <h3>Windows 10 / 11 (64-bit)</h3>
+      <div class="card reveal">
+        <h3>Windows <small>10 / 11 · 64-bit</small></h3>
         <ol>
           <li>Extract <code>IronCurtain-Windows.zip</code>.</li>
           <li>Double-click <b>Install Iron Curtain.cmd</b> and accept the admin prompt.</li>
@@ -170,8 +271,8 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
           <li>Restart your browsers, then open <b>Iron Curtain</b> on the desktop.</li>
         </ol>
       </div>
-      <div class="card">
-        <h3>Ubuntu 22.04 or newer (x86_64)</h3>
+      <div class="card reveal">
+        <h3>Ubuntu <small>22.04 or newer · x86_64</small></h3>
         <ol>
           <li>Extract <code>IronCurtain-Ubuntu.zip</code>.</li>
           <li>Right-click <b>Install Iron Curtain.sh</b> and choose <i>Run as a Program</i>. Enter your password.</li>
@@ -179,24 +280,52 @@ footer{padding:32px 0 48px;color:var(--muted);font-size:14px;border-top:1px soli
           <li>Restart your browsers, then open <b>Iron Curtain</b> from the app menu.</li>
         </ol>
       </div>
-      <div class="card" style="grid-column:1/-1">
-        <h3>Android 8.0 or newer (preview)</h3>
+      <div class="card wide reveal">
+        <h3>Android <small>8.0 or newer · preview</small></h3>
         <ol>
           <li>On the phone, download <code>IronCurtain-Android-0.4.0.apk</code> from the <a href="https://github.com/robo448/ironcurtain/releases/tag/android-v0.4.0">Android release</a>.</li>
           <li>Open it and allow installing from your browser when Android asks.</li>
           <li>Open <b>Iron Curtain</b>, choose an admin PIN and tap <b>Turn on protection</b>.</li>
           <li>For tamper protection, follow the release notes. Anyone can switch a VPN off in Settings without it.</li>
         </ol>
-        <p style="margin-top:10px">A preview: not yet tested on real phones, and it doesn't update itself yet.</p>
+        <p class="preview">A preview: not yet tested on real phones, and it doesn't update itself yet.</p>
       </div>
     </div>
-    <div class="note"><b>Already installed?</b> Iron Curtain updates itself. Each update is checked against the publisher's signature before it is installed, and a broken update is rolled back automatically.</div>
-    <div class="note"><b>Give each user a standard computer account.</b> Anyone with the computer's administrator rights (or sudo on Ubuntu) can always switch the filter off.</div>
+    <div class="note reveal"><span><b>Already installed?</b> Iron Curtain updates itself. Each update is checked against the publisher's signature before it is installed, and a broken update is rolled back automatically.</span></div>
+    <div class="note reveal"><span><b>Give each user a standard computer account.</b> Anyone with the computer's administrator rights (or sudo on Ubuntu) can always switch the filter off.</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="cta reveal">
+      <h2>Safer browsing, starting today.</h2>
+      <p>Free, no account to sign up for, and it runs on the computer itself.</p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Windows.zip">Download for Windows</a>
+        <a class="btn" href="https://github.com/robo448/ironcurtain/releases/latest/download/IronCurtain-Ubuntu.zip">Download for Ubuntu</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">Iron Curtain filters by site name on the computer it's installed on. It doesn't read page content or watch other devices on your network. · <a href="https://github.com/robo448/ironcurtain/releases">All releases</a></div>
+  <div class="wrap">
+    <span class="brand"><svg viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5z" fill="#ef4444"/></svg>Iron Curtain</span>
+    <p>Iron Curtain filters by site name on the computer it's installed on. It doesn't read page content or watch other devices on your network.</p>
+    <a href="https://github.com/robo448/ironcurtain/releases">All releases</a>
+  </div>
 </footer>
+
+<script>
+(function () {
+  var items = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)) { items.forEach(function (el) { el.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {rootMargin: '0px 0px -8% 0px'});
+  items.forEach(function (el) { io.observe(el); });
+})();
+</script>
 </body>
 </html>
